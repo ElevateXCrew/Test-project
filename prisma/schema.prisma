@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  phone        String?
+  gender       String?
+  passwordHash String?
+  role         String   @default("customer")
+  verified     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  orders       Order[]
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  description   String   @db.Text
+  price         Float
+  regularPrice  Float?
+  discount      Float?
+  discountPrice Float?
+  category      String
+  sku           String       @unique
+  stock         Int          @default(0)
+  capacity      String       @default("50ml")
+  sizes         String   @default("")
+  image         String?      @db.Text
+  imageFront    String?      @db.Text
+  imageBack     String?      @db.Text
+  imageLeft     String?      @db.Text
+  imageRight    String?      @db.Text
+  isVisible     Boolean  @default(true)
+  featured      Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  orderItems    OrderItem[]
+}
+
+model Order {
+  id            String     @id @default(cuid())
+  userId        String?
+  user          User?     @relation(fields: [userId], references: [id])
+  status        String     @default("Pending")
+  totalAmount   Float
+  shippingCost  Float      @default(0)
+  paymentMethod String?
+  paymentPhone  String?
+  paymentReceipt String?  @db.Text
+  fullName      String?
+  phone         String?
+  email         String?
+  houseNumber   String?
+  street        String?
+  city          String?
+  province      String?
+  postalCode    String?
+  orderNotes    String?    @db.Text
+  confirmationSentAt DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  items         OrderItem[]
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  price     Float
+}
+
+model ShippingConfig {
+  id            String  @id @default(cuid())
+  flatRate      Float   @default(0)
+  freeShipping  Boolean @default(false)
+  label         String  @default("Default")
+}
+
+model PageVisit {
+  id         String   @id @default(cuid())
+  deviceType String
+  createdAt  DateTime @default(now())
+}

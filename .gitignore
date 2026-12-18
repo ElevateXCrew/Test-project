@@ -1,0 +1,8 @@
+node_modules
+.env
+.next
+db/
+/upload/
+*.db
+db-dump.json
+public/uploads/
